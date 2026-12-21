@@ -16,8 +16,10 @@
 <div><section><h2>Workout</h2><select id="pick" disabled aria-label="Select muscle group"></select><div id="list"></div></section></div>
 <div>
 <section><h2>Body weight progress</h2><div id="chart"></div></section>
+<section><h2>BMI</h2><div class="row"><input id="ht" type="number" inputmode="decimal" placeholder="Height, cm" aria-label="Height in cm"><button id="addht">Save height</button></div><b id="bmi"></b><br><small>For adults. It can read high if you carry a lot of muscle.</small></section>
 <section><h2>Minutes this week</h2><div class="bars" id="bars"></div></section>
 <section><h2>History</h2><div class="tabs"><button data-tab="s" class="on">Workouts</button><button data-tab="w">Weight</button></div><div class="datebar"><input type="date" id="date" aria-label="Show entries for a date"><button id="recent">Only this day</button></div><div id="hist"></div></section>
+<section><h2>Export a week</h2><div class="datebar"><input type="date" id="wkdate" aria-label="Any date in the week to export"><button id="csv">Export week</button></div><small id="wkmsg"></small></section>
 <section><h2>Backup</h2><div class="row"><button id="export">Download backup</button><label class="filebtn">Restore backup<input type="file" id="import" accept=".json,application/json" hidden></label></div><small id="bmsg">Keep a copy in case your browser data is cleared.</small></section>
 </div></main>
 <button id="restbar" hidden></button>

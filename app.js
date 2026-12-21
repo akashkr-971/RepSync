@@ -43,6 +43,9 @@ function stats(){
  const w=all().filter(s=>s.t==='w').reverse().slice(-30);
  $('bw').textContent=w.length?w.at(-1).kg:'–';
  $('chart').innerHTML=line(w.map(x=>Number(x.kg)),w.map(x=>esc(x.date.slice(5))));
+ const cm=Number(store.profile?.h),kg=w.length?Number(w.at(-1).kg):0,b=cm&&kg?Math.round(kg/(cm/100)**2*10)/10:0;
+ $('bmi').textContent=b?`BMI ${b}: ${b<18.5?'underweight':b<25?'healthy range':b<30?'overweight':'obesity range'}`:cm?'Save your weight at the top to see your BMI.':'Add your height to see your BMI.';
+ if(cm&&document.activeElement!==$('ht'))$('ht').value=cm;
  if(ready)menu();log()}
 let tab='s';
 function menu(){const wk=all().filter(s=>trained(s)&&s.date>=day(monday())).map(s=>s.k);
@@ -79,7 +82,7 @@ function tick(){const a=active(),el=$('clock');if(!a||!el)return;const t=Math.fl
 setInterval(tick,1000);
 $('pick').onchange=e=>{cur=e.target.value;show()};
 $('date').onchange=e=>{pickDay=e.target.value;log()};
-$('recent').onclick=()=>{if(!$('date').value)$('date').value=day();pickDay=pickDay?'':$('date').value;log()};
+$('recent').onclick=()=>{if(!$('date').value)$('date').value=$('wkdate').value=day();$('wkdate').onchange();pickDay=pickDay?'':$('date').value;log()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));log()};
 $('addkg').onclick=()=>{const kg=+$('kg').value;if(kg>0){const t=Date.now();save('w_'+t,{t:'w',date:day(),start:t,kg});$('kg').value=''}};
 function start(msg){stats();if(ready)return;ready=true;$('status').textContent=msg;menu();$('date').value=day();$('pick').disabled=$('addkg').disabled=false;show()}
@@ -91,9 +94,23 @@ function start(msg){stats();if(ready)return;ready=true;$('status').textContent=m
 })();
 setInterval(()=>{const b=$('rest'+'bar'),left=Math.ceil((restEnd-Date.now())/1000);b.hidden=left<=0||!active();if(!b.hidden)b.textContent=`Rest ${left}s · tap to skip`},500);
 $('restbar').onclick=e=>{restEnd=0;e.target.hidden=true};
-$('export').onclick=async()=>{if(!ready)return;const filename=`repsync-${day()}.json`,data=JSON.stringify(store);
- try{const d=await window.claude?.use('downloads');if(d)await d.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click()}}catch(e){$('bmsg').textContent='The backup was not saved.'}};
+async function saveFile(filename,data,type){
+ const d=await window.claude?.use('downloads');if(d)return d.save({filename,data});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;a.click()}
+$('export').onclick=()=>{if(ready)saveFile(`repsync-${day()}.json`,JSON.stringify(store),'application/json').catch(()=>$('bmsg').textContent='The backup was not saved.')};
+function week(){const d=new Date(($('wkdate').value||day())+'T12:00');d.setDate(d.getDate()-(d.getDay()+6)%7);const from=day(d);d.setDate(d.getDate()+6);return[from,day(d)]}
+const cell=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};
+$('wkdate').onchange=()=>$('wkmsg').textContent=`Week: ${week().join(' to ')}`;
+$('csv').onclick=()=>{if(!ready)return;const[from,to]=week(),rows=[];
+ all().reverse().filter(s=>s.date>=from&&s.date<=to).forEach(s=>{
+  if(s.t==='w')rows.push([s.date,'Body weight','','','','','',s.kg,'']);
+  else if(s.t==='s'){const head=[s.date,W[s.k]?.[0],s.start?clock(s.start):'',s.end?clock(s.end):'',s.end?Math.round((s.end-s.start)/6e4):''];
+   if(s.k==='rest')rows.push([...head,'','','','']);else exs(s).filter(did).forEach(e=>rows.push([...head,e.n,e.sets.filter(Boolean).length,e.w,e.r]))}});
+ if(!rows.length){$('wkmsg').textContent=`Nothing logged from ${from} to ${to}.`;return}
+ rows.unshift(['Date','Muscle group','Start','End','Minutes','Exercise','Sets done','Weight (kg)','Reps']);
+ saveFile(`repsync-week-${from}.csv`,'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv').then(()=>$('wkmsg').textContent=`Exported ${from} to ${to}.`,()=>$('wkmsg').textContent='The export was not saved.')};
+$('addht').onclick=()=>{if(!ready)return;const v=Number($('ht').value);if(v>=100&&v<=250)save('profile',{t:'p',date:'',h:v});else $('bmi').textContent='Enter your height in cm, for example 170.'};
 $('import').onchange=async e=>{if(!ready)return;try{
- const good=Object.entries(JSON.parse(await e.target.files[0].text())).filter(([id,d])=>/^[\w-]{1,60}$/.test(id)&&['s','w','x'].includes(d?.t)&&/^(\d{4}-\d\d-\d\d)?$/.test(d.date));
+ const good=Object.entries(JSON.parse(await e.target.files[0].text())).filter(([id,d])=>/^[\w-]{1,60}$/.test(id)&&['s','w','x','p'].includes(d?.t)&&/^(\d{4}-\d\d-\d\d)?$/.test(d.date));
  good.forEach(([id,d])=>save(id,d));$('bmsg').textContent=`Restored ${good.length} entries.`;show()}catch(err){$('bmsg').textContent='That file is not a RepSync backup.'}e.target.value=''};
 if(!window.claude&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
