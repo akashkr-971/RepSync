@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RepSync</title>
+<meta name="claude:search" content="RepSync is a personal gym tracker. Start a timed workout, pick exercises one at a time, tick sets, and see weekly muscle group counters and progress charts.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#16202c">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head><body><main>
+<header><img class="logo" src="logo.png" alt="RepSync logo"><div><h1>RepSync</h1><small id="status">Loading your log…</small></div></header>
+<section class="week"><h2>Body weight: <span id="bw">–</span> kg</h2><div class="row"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="Today’s weight" aria-label="Body weight in kg"><button id="addkg" disabled>Save weight</button></div></section>
+<section class="week"><h2>This week: <span id="week">0</span> training days</h2><div class="plates" id="groups"></div></section>
+<div><section><h2>Workout</h2><select id="pick" disabled aria-label="Select muscle group"></select><div id="list"></div></section></div>
+<div>
+<section><h2>Body weight progress</h2><div id="chart"></div></section>
+<section><h2>Minutes this week</h2><div class="bars" id="bars"></div></section>
+<section><h2>History</h2><div class="tabs"><button data-tab="s" class="on">Workouts</button><button data-tab="w">Weight</button></div><div class="datebar"><input type="date" id="date" aria-label="Show entries for a date"><button id="recent">Only this day</button></div><div id="hist"></div></section>
+<section><h2>Backup</h2><div class="row"><button id="export">Download backup</button><label class="filebtn">Restore backup<input type="file" id="import" accept=".json,application/json" hidden></label></div><small id="bmsg">Keep a copy in case your browser data is cleared.</small></section>
+</div></main>
+<button id="restbar" hidden></button>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>
