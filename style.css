@@ -46,3 +46,4 @@ header{display:flex;align-items:center;gap:14px}.logo{width:64px;height:64px;fle
 .filebtn{border:2px solid var(--line);border-radius:10px;padding:11px;font-size:1rem;font-weight:600;color:var(--ink);cursor:pointer}
 #restbar{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:30rem;margin:auto;background:var(--ink);color:var(--card);border:0;border-radius:999px;z-index:5}
 #bmi{font-size:1.5rem}
+.acts{display:flex;gap:6px;flex:none}.copy{font-size:.8rem;padding:4px 10px;color:var(--accent)}.tools button{flex:1;padding:9px 6px;font-size:.85rem}
